@@ -7,10 +7,10 @@ import (
 	"testing"
 
 	"github.com/Duke1616/ecmdb-plugins/pkg/bootstrap"
+	"github.com/Duke1616/ecmdb-plugins/pkg/term"
 	"github.com/Duke1616/ecmdb-plugins/plugins/ssh/internal/define"
 	"github.com/Duke1616/ecmdb/pkg/plugin"
 	"github.com/Duke1616/ecmdb/pkg/plugin/types"
-	"github.com/Duke1616/ecmdb-plugins/pkg/term"
 	"github.com/gin-gonic/gin"
 )
 
@@ -72,7 +72,6 @@ func TestConnectTypeSpec(t *testing.T) {
 	}
 
 	for _, tc := range tests {
-		tc := tc
 		t.Run(tc.name, func(t *testing.T) {
 			t.Parallel()
 

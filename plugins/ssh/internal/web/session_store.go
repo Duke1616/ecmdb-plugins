@@ -29,7 +29,7 @@ func newRuntimeSessionStore() *runtimeSessionStore {
 }
 
 func (s *runtimeSessionStore) Put(session term.Session) (runtimeSession, error) {
-	for i := 0; i < 3; i++ {
+	for range 3 {
 		token, err := newSessionToken()
 		if err != nil {
 			return runtimeSession{}, err
