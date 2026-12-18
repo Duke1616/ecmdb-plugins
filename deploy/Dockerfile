@@ -4,9 +4,10 @@ ARG PLUGIN_NAME
 WORKDIR /app
 COPY . .
 # 动态检测是否存在前端项目，若存在则使用 pnpm 构建，若无则建立空 dist 以防 deploy 阶段 COPY 报错
+# npm 默认走 registry.npmjs.org，构建机不通公网；后面那行 pnpm 的 registry 配置管不到这次全局安装
 RUN if [ -d "plugins/${PLUGIN_NAME}/frontend" ]; then \
       cd plugins/${PLUGIN_NAME}/frontend && \
-      npm install -g pnpm@10 && \
+      npm install -g pnpm@10 --registry=https://registry.npmmirror.com/ && \
       pnpm set registry https://registry.npmmirror.com/ && \
       pnpm install && \
       pnpm run build; \
