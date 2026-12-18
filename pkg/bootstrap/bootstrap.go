@@ -21,14 +21,15 @@ import (
 	"github.com/gin-gonic/gin"
 	"github.com/gotomicro/ego/core/elog"
 	"github.com/gotomicro/ego/server/egin"
+	"github.com/spf13/viper"
 )
 
 // IPlugin 定义通用插件契约接口
 type IPlugin interface {
-	ID() string                                    // 插件唯一标识符，例如 builtin.ssh
-	Name() string                                  // 插件名称，例如 ssh
-	Definition() (plugin.Definition, error)        // 插件对应的自描述信息
-	RegisterPrivateRoutes(router *gin.RouterGroup) // 挂载业务私有路由
+	ID() string                             // 插件唯一标识符，例如 builtin.ssh
+	Name() string                           // 插件名称，例如 ssh
+	Definition() (plugin.Definition, error) // 插件对应的自描述信息
+	capability.PrivateRouteHandler          // 受控路由声明，公开/仅登录路由可按需补充 PublicRoutes/IdentityRoutes
 }
 
 type Options struct {
@@ -71,26 +72,31 @@ func NewPluginApp(opt Options) *PluginApp {
 		server.Engine.Static("/static", opt.StaticDist)
 	}
 
-	// 4. 配置 EIAM 权限模块前缀并启用鉴权中间件
+	// 4. 装配 EIAM 能力路由注册表：受控路由必须显式绑定能力声明，前缀对齐网关转发路径
 	// NOTE: WebSocket 协议升级请求（如 /terminal/ws 与 /sftp/upload/ws）依赖基于 POST /connect 授权发放的
 	// 临时 Ticket（session_id）并在会话池中自鉴权，且浏览器原生 WebSocket 无法自定义请求头，因此放行握手请求
-	policySDK := sdk.NewSDK()
-	policySDK.WithPathPrefix("/api/plugin-runtime/" + opt.Plugin.ID())
-	server.Use(skipWebSocket(policySDK.CheckLogin(), opt.WebSocketPaths))
-	server.Use(skipWebSocket(policySDK.CheckPolicy(), opt.WebSocketPaths))
+	runtimePrefix := "/api/plugin-runtime/" + opt.Plugin.ID()
+	policySDK := sdk.NewSDK(
+		sdk.WithPathPrefix(runtimePrefix),
+		sdk.WithServiceToken(viper.GetString("policy.discovery_token")),
+	)
+	registry := capability.NewRouteRegistry(server.Engine)
+	routes := registry.Mount(capability.MountOptions{
+		Authenticated: []gin.HandlerFunc{skipWebSocket(policySDK.CheckLogin(), opt.WebSocketPaths)},
+		Authorize:     []gin.HandlerFunc{skipWebSocket(policySDK.AuthorizeWithRoutes(registry), opt.WebSocketPaths)},
+	}, func(r *capability.Routes) {
+		r.MountHandlers(opt.Plugin)
+	})
 
-	// 5. 注册具体的私有业务逻辑路由
-	opt.Plugin.RegisterPrivateRoutes(server.Engine.Group("/"))
-
-	// 6. 异步向 EIAM 动态同步资产策略权限定义
+	// 5. 异步向 EIAM 动态同步资产策略权限定义
 	permSyncer := syncer.New(httpreporter.New())
 	go func() {
 		time.Sleep(time.Second)
 		if err := permSyncer.WithOption(
 			capability.WithSource(opt.Plugin.ID()),
-			capability.WithAPIPathPrefix("/api/plugin-runtime/"+opt.Plugin.ID()),
+			capability.WithAPIPathPrefix(runtimePrefix),
 			capability.WithPermissions(opt.PermissionProviders...),
-			capability.WithRouter(server.Engine),
+			capability.WithRouteRegistry(routes),
 		).Sync(context.Background()); err != nil {
 			elog.Error("EIAM 资产注册同步失败", elog.FieldErr(err))
 		}
@@ -153,4 +159,3 @@ func skipWebSocket(handler gin.HandlerFunc, allowedPaths []string) gin.HandlerFu
 		handler(ctx)
 	}
 }
-

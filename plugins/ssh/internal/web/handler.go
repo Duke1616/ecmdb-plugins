@@ -13,12 +13,12 @@ import (
 
 	"github.com/Duke1616/ecmdb-plugins/pkg/bootstrap"
 	"github.com/Duke1616/ecmdb-plugins/pkg/contract/permission"
+	"github.com/Duke1616/ecmdb-plugins/pkg/term"
+	"github.com/Duke1616/ecmdb-plugins/pkg/term/sshx"
 	"github.com/Duke1616/ecmdb-plugins/plugins/ssh/internal/define"
 	_ "github.com/Duke1616/ecmdb-plugins/plugins/ssh/internal/ssh"
 	"github.com/Duke1616/ecmdb/pkg/plugin"
 	"github.com/Duke1616/ecmdb/pkg/plugin/types"
-	"github.com/Duke1616/ecmdb-plugins/pkg/term"
-	"github.com/Duke1616/ecmdb-plugins/pkg/term/sshx"
 	"github.com/Duke1616/eiam/pkg/web/capability"
 	"github.com/ecodeclub/ginx"
 	"github.com/gin-gonic/gin"
@@ -83,101 +83,100 @@ func (h *Handler) Definition() (plugin.Definition, error) {
 	return h.provider.Definition()
 }
 
-func (h *Handler) RegisterPrivateRoutes(router *gin.RouterGroup) {
+func (h *Handler) PrivateRoutes(server *capability.PrivateGroup) {
 	// ==========================================
 	// 1. Web 终端会话路由
 	// ==========================================
-	terminal := router.Group("/terminal")
+	terminal := server.Group("/terminal")
 
 	// 终端连接
 	terminal.POST("/connect", h.Define("终端连接", "connect").
-		Needs(permission.Ssh.SshSession, permission.Ssh.SftpFiles).
-		Bind(ginx.B[ConnectReq](h.Connect)),
+		Needs(permission.Ssh.SshSession, permission.Ssh.SftpFiles),
+		ginx.B[ConnectReq](h.Connect),
 	)
 
 	// 终端长连接会话通道
 	terminal.GET("/ws", h.Define("终端会话", "ssh_session").
-		NoSync().
-		Bind(h.SshSessionTunnel),
+		NoSync(),
+		h.SshSessionTunnel,
 	)
 
 	// ==========================================
 	// 2. SFTP 文件管理路由 (全局由 withFinder 守卫)
 	// ==========================================
-	sftp := router.Group("/sftp")
-	sftp.Use(h.withFinder)
+	sftp := server.Group("/sftp", h.withFinder)
 
 	// 查看文件列表
 	sftp.GET("/files", h.Define("查看文件", "sftp_files").
-		NoSync().
-		Bind(vuefinderginx.Wrap(h.finder.Index)),
+		NoSync(),
+		vuefinderginx.Wrap(h.finder.Index),
 	)
 
 	// 下载文件
-	sftp.GET("/download", h.Define("下载文件", "sftp_download").
-		Bind(h.finder.DownloadStream),
+	sftp.GET("/download", h.Define("下载文件", "sftp_download"),
+		h.finder.DownloadStream,
 	)
 
 	// 搜索文件
-	sftp.GET("/search", h.Define("搜索文件", "sftp_search").
-		Bind(vuefinderginx.Wrap(h.finder.Search)),
+	sftp.GET("/search", h.Define("搜索文件", "sftp_search"),
+		vuefinderginx.Wrap(h.finder.Search),
 	)
 
 	// 预览文件
-	sftp.GET("/preview", h.Define("预览文件", "sftp_preview").
-		Bind(vuefinderginx.WrapBuff(h.finder.Preview)),
+	sftp.GET("/preview", h.Define("预览文件", "sftp_preview"),
+		vuefinderginx.WrapBuff(h.finder.Preview),
 	)
 
 	// 创建目录
-	sftp.POST("/new_folder", h.Define("创建目录", "sftp_new_folder").
-		Bind(vuefinderginx.WrapBody(h.finder.NewFolder)),
+	sftp.POST("/new_folder", h.Define("创建目录", "sftp_new_folder"),
+		vuefinderginx.WrapBody(h.finder.NewFolder),
 	)
 
 	// 创建文件
-	sftp.POST("/new_file", h.Define("创建文件", "sftp_new_file").
-		Bind(vuefinderginx.WrapBody(h.finder.NewFile)),
+	sftp.POST("/new_file", h.Define("创建文件", "sftp_new_file"),
+		vuefinderginx.WrapBody(h.finder.NewFile),
 	)
 
 	// 重命名文件
-	sftp.POST("/rename", h.Define("重命名文件", "sftp_rename").
-		Bind(vuefinderginx.WrapBody(h.finder.Rename)),
+	sftp.POST("/rename", h.Define("重命名文件", "sftp_rename"),
+		vuefinderginx.WrapBody(h.finder.Rename),
 	)
 
 	// 移动文件
-	sftp.POST("/move", h.Define("移动文件", "sftp_move").
-		Bind(vuefinderginx.WrapBody(h.finder.Move)),
+	sftp.POST("/move", h.Define("移动文件", "sftp_move"),
+		vuefinderginx.WrapBody(h.finder.Move),
 	)
 
 	// 压缩文件
-	sftp.POST("/archive", h.Define("压缩文件", "sftp_archive").
-		Bind(vuefinderginx.WrapBody(h.finder.Archive)),
+	sftp.POST("/archive", h.Define("压缩文件", "sftp_archive"),
+		vuefinderginx.WrapBody(h.finder.Archive),
 	)
 
 	// 解压文件
-	sftp.POST("/unarchive", h.Define("解压文件", "sftp_unarchive").
-		Bind(vuefinderginx.WrapBody(h.finder.Unarchive)),
+	sftp.POST("/unarchive", h.Define("解压文件", "sftp_unarchive"),
+		vuefinderginx.WrapBody(h.finder.Unarchive),
 	)
 
 	// 保存文件内容
-	sftp.POST("/save", h.Define("保存文件内容", "sftp_save").
-		Bind(vuefinderginx.WrapBuffBody(h.finder.Save)),
+	sftp.POST("/save", h.Define("保存文件内容", "sftp_save"),
+		vuefinderginx.WrapBuffBody(h.finder.Save),
 	)
 
 	// 删除文件
-	sftp.POST("/delete", h.Define("删除文件", "sftp_delete").
-		Bind(vuefinderginx.WrapBody(h.finder.Delete)),
+	sftp.POST("/delete", h.Define("删除文件", "sftp_delete"),
+		vuefinderginx.WrapBody(h.finder.Delete),
 	)
 
 	// 上传文件
-	sftp.POST("/upload", h.Define("上传文件", "sftp_upload").
-		Bind(vuefinderginx.WrapUpload(h.finder.Upload)),
+	sftp.POST("/upload", h.Define("上传文件", "sftp_upload"),
+		vuefinderginx.WrapUpload(h.finder.Upload),
 	)
 
 	// WebSocket 上传通道
-	sftp.GET("/upload/ws", h.Define("上传文件", "sftp_upload_ws").
-		Bind(func(ctx *gin.Context) {
+	sftp.GET("/upload/ws", h.Define("上传文件", "sftp_upload_ws"),
+		func(ctx *gin.Context) {
 			vuefinderweb.UploadHandler(h.finder.Handler)(ctx.Writer, ctx.Request)
-		}),
+		},
 	)
 }
 

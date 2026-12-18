@@ -15,22 +15,22 @@
 
 | 操作名称 | 完整权限码 | 作用域 | 归属类型 | 暴露状态 | 联动包含权限 | 宿主源码位置 |
 |:---|:---|:---|:---|:---|:---|:---|
-| 终端连接 | `cmdb:ssh:connect` | 租户级 | 本级 | 正常 | 终端会话 · `cmdb:ssh:ssh_session`<br>查看文件 · `cmdb:ssh:sftp_files` | `plugins/ssh/internal/web/handler.go` 行 91 |
-| 压缩文件 | `cmdb:ssh:sftp_archive` | 租户级 | 本级 | 正常 | - | `plugins/ssh/internal/web/handler.go` 行 150 |
-| 删除文件 | `cmdb:ssh:sftp_delete` | 租户级 | 本级 | 正常 | - | `plugins/ssh/internal/web/handler.go` 行 165 |
-| 下载文件 | `cmdb:ssh:sftp_download` | 租户级 | 本级 | 正常 | - | `plugins/ssh/internal/web/handler.go` 行 115 |
-| 查看文件 | `cmdb:ssh:sftp_files` | 租户级 | 本级 | 静默 (不暴露) | - | `plugins/ssh/internal/web/handler.go` 行 109 |
-| 移动文件 | `cmdb:ssh:sftp_move` | 租户级 | 本级 | 正常 | - | `plugins/ssh/internal/web/handler.go` 行 145 |
-| 创建文件 | `cmdb:ssh:sftp_new_file` | 租户级 | 本级 | 正常 | - | `plugins/ssh/internal/web/handler.go` 行 135 |
-| 创建目录 | `cmdb:ssh:sftp_new_folder` | 租户级 | 本级 | 正常 | - | `plugins/ssh/internal/web/handler.go` 行 130 |
-| 预览文件 | `cmdb:ssh:sftp_preview` | 租户级 | 本级 | 正常 | - | `plugins/ssh/internal/web/handler.go` 行 125 |
-| 重命名文件 | `cmdb:ssh:sftp_rename` | 租户级 | 本级 | 正常 | - | `plugins/ssh/internal/web/handler.go` 行 140 |
-| 保存文件内容 | `cmdb:ssh:sftp_save` | 租户级 | 本级 | 正常 | - | `plugins/ssh/internal/web/handler.go` 行 160 |
-| 搜索文件 | `cmdb:ssh:sftp_search` | 租户级 | 本级 | 正常 | - | `plugins/ssh/internal/web/handler.go` 行 120 |
-| 解压文件 | `cmdb:ssh:sftp_unarchive` | 租户级 | 本级 | 正常 | - | `plugins/ssh/internal/web/handler.go` 行 155 |
-| 上传文件 | `cmdb:ssh:sftp_upload` | 租户级 | 本级 | 正常 | - | `plugins/ssh/internal/web/handler.go` 行 170 |
-| 上传文件 | `cmdb:ssh:sftp_upload_ws` | 租户级 | 本级 | 正常 | - | `plugins/ssh/internal/web/handler.go` 行 175 |
-| 终端会话 | `cmdb:ssh:ssh_session` | 租户级 | 本级 | 静默 (不暴露) | - | `plugins/ssh/internal/web/handler.go` 行 97 |
+| 终端连接 | `cmdb:ssh:connect` | 租户级 | 本级 | 正常 | 终端会话 · `cmdb:ssh:ssh_session`<br>查看文件 · `cmdb:ssh:sftp_files` | `plugins/ssh/internal/web/handler.go` 行 93 |
+| 压缩文件 | `cmdb:ssh:sftp_archive` | 租户级 | 本级 | 正常 | - | `plugins/ssh/internal/web/handler.go` 行 151 |
+| 删除文件 | `cmdb:ssh:sftp_delete` | 租户级 | 本级 | 正常 | - | `plugins/ssh/internal/web/handler.go` 行 166 |
+| 下载文件 | `cmdb:ssh:sftp_download` | 租户级 | 本级 | 正常 | - | `plugins/ssh/internal/web/handler.go` 行 116 |
+| 查看文件 | `cmdb:ssh:sftp_files` | 租户级 | 本级 | 静默 (不暴露) | - | `plugins/ssh/internal/web/handler.go` 行 110 |
+| 移动文件 | `cmdb:ssh:sftp_move` | 租户级 | 本级 | 正常 | - | `plugins/ssh/internal/web/handler.go` 行 146 |
+| 创建文件 | `cmdb:ssh:sftp_new_file` | 租户级 | 本级 | 正常 | - | `plugins/ssh/internal/web/handler.go` 行 136 |
+| 创建目录 | `cmdb:ssh:sftp_new_folder` | 租户级 | 本级 | 正常 | - | `plugins/ssh/internal/web/handler.go` 行 131 |
+| 预览文件 | `cmdb:ssh:sftp_preview` | 租户级 | 本级 | 正常 | - | `plugins/ssh/internal/web/handler.go` 行 126 |
+| 重命名文件 | `cmdb:ssh:sftp_rename` | 租户级 | 本级 | 正常 | - | `plugins/ssh/internal/web/handler.go` 行 141 |
+| 保存文件内容 | `cmdb:ssh:sftp_save` | 租户级 | 本级 | 正常 | - | `plugins/ssh/internal/web/handler.go` 行 161 |
+| 搜索文件 | `cmdb:ssh:sftp_search` | 租户级 | 本级 | 正常 | - | `plugins/ssh/internal/web/handler.go` 行 121 |
+| 解压文件 | `cmdb:ssh:sftp_unarchive` | 租户级 | 本级 | 正常 | - | `plugins/ssh/internal/web/handler.go` 行 156 |
+| 上传文件 | `cmdb:ssh:sftp_upload` | 租户级 | 本级 | 正常 | - | `plugins/ssh/internal/web/handler.go` 行 171 |
+| 上传文件 | `cmdb:ssh:sftp_upload_ws` | 租户级 | 本级 | 正常 | - | `plugins/ssh/internal/web/handler.go` 行 176 |
+| 终端会话 | `cmdb:ssh:ssh_session` | 租户级 | 本级 | 静默 (不暴露) | - | `plugins/ssh/internal/web/handler.go` 行 99 |
 
 ---
 

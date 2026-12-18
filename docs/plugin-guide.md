@@ -98,16 +98,22 @@ import (
 
 	"github.com/Duke1616/ecmdb-plugins/plugins/redis/internal/define"
 	"github.com/Duke1616/ecmdb/pkg/plugin"
+	"github.com/Duke1616/eiam/pkg/web/capability"
 	"github.com/gin-gonic/gin"
 )
 
 type Handler struct {
 	resolver plugin.ContextResolver
 	provider define.Provider
+	capability.IRegistry
 }
 
 func NewHandler(resolver plugin.ContextResolver, provider define.Provider) *Handler {
-	return &Handler{resolver: resolver, provider: provider}
+	return &Handler{
+		resolver:  resolver,
+		provider:  provider,
+		IRegistry: capability.NewRegistry("cmdb", "redis", "插件中心/Redis 管理器"),
+	}
 }
 
 // 实现 IPlugin 通用契约
@@ -115,11 +121,12 @@ func (h *Handler) ID() string                        { return define.PluginUID }
 func (h *Handler) Name() string                      { return "Redis 管理器" }
 func (h *Handler) Definition() (plugin.Definition, error) { return h.provider.Definition() }
 
-// 挂载插件私有 API (主站反代前缀 /api/cmdb/plugin-runtime/:plugin_id 会被网关自动剥离)
-func (h *Handler) RegisterPrivateRoutes(server *gin.Engine) {
+// 挂载插件受控 API (主站反代前缀 /api/plugin-runtime/:plugin_id 由 bootstrap 统一补齐，本地无需声明)
+func (h *Handler) PrivateRoutes(server *capability.PrivateGroup) {
 	g := server.Group("/api/redis")
 	{
-		g.POST("/ping", h.Ping)
+		// 受控路由必须显式绑定能力声明，否则启动即 panic
+		g.POST("/ping", h.Define("连通性测试", "ping"), gin.HandlerFunc(h.Ping))
 	}
 }
 
